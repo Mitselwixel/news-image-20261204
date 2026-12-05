@@ -12,7 +12,13 @@ Usage:
 """
 
 import os
+import sys
+
 from PIL import Image, ImageDraw
+
+# The grader runs `python3 -P -s /bot/main.py` from `/`, so /bot is not on
+# sys.path and a plain `import render` fails. Add this file's directory first.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from render import font, draw_card, draw_wrapped
 
@@ -121,7 +127,13 @@ def main():
     img = build_image()
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     img.save(OUTPUT, "PNG")
-    img.save(LOCAL_OUTPUT, "PNG")
+    os.chmod(OUTPUT, 0o644)  # grader reads /output as another user
+    try:
+        # Local copy for humans; /bot is read-only in the grader, so this
+        # must never fail the run.
+        img.save(LOCAL_OUTPUT, "PNG")
+    except OSError:
+        pass
     print("Wrote %s (%dx%d)" % (OUTPUT, img.width, img.height))
 
 
